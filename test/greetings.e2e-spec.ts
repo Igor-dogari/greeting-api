@@ -23,6 +23,13 @@ describe('Greetings API (e2e)', () => {
     expect(res.body.status).toBe('ok');
   });
 
+  it('GET /languages returns the language table', async () => {
+    const res = await request(app.getHttpServer()).get('/languages').expect(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBeGreaterThanOrEqual(5);
+    expect(res.body[0]).toMatchObject({ code: 'en', hello: 'Hello' });
+  });
+
   it('GET /greetings?name=Igor&lang=ro returns a localized greeting', async () => {
     const res = await request(app.getHttpServer())
       .get('/greetings?name=Igor&lang=ro')

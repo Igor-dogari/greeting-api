@@ -9,6 +9,7 @@ dependencies) and **Socket.IO** live updates.
 | Endpoint                | Description                                              |
 | ----------------------- | -------------------------------------------------------- |
 | `GET /health`           | `{ status, service, uptime }`                             |
+| `GET /languages`        | The language table (en, ro, ru, fr, es) — the single source of truth used by the frontend |
 | `GET /greetings`         | Greeting for `?name=&lang=` (en, ro, ru, fr, es); logs the greeting to SQLite, returns `{ name, lang, partOfDay, greeting, hello, time, count }` |
 | `GET /greetings/stats`   | `{ total, recent[5] }` — persisted totals and latest entries |
 | `GET /chat/messages`     | Chat history, oldest first (`?limit=`, max 200)                |

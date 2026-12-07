@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { GreetingsService } from './greetings.service.js';
+import { GreetingsService, LANGUAGES, type GreetingLanguage } from './greetings.service.js';
 import { GreetingsGateway } from './greetings.gateway.js';
 
 @Controller()
@@ -12,6 +12,12 @@ export class GreetingsController {
   @Get('health')
   health() {
     return { status: 'ok', service: 'greeting-api', uptime: process.uptime() };
+  }
+
+  /** The language table — the single source of truth for both clients. */
+  @Get('languages')
+  languages(): GreetingLanguage[] {
+    return LANGUAGES;
   }
 
   @Get('greetings')

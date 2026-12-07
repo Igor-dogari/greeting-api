@@ -11,7 +11,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { Controller, Get, Query } from '@nestjs/common';
-import { GreetingsService } from './greetings.service.js';
+import { GreetingsService, LANGUAGES } from './greetings.service.js';
 import { GreetingsGateway } from './greetings.gateway.js';
 let GreetingsController = class GreetingsController {
     greetings;
@@ -22,6 +22,9 @@ let GreetingsController = class GreetingsController {
     }
     health() {
         return { status: 'ok', service: 'greeting-api', uptime: process.uptime() };
+    }
+    languages() {
+        return LANGUAGES;
     }
     greet(name, lang) {
         const response = this.greetings.greet(name, lang);
@@ -38,6 +41,12 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], GreetingsController.prototype, "health", null);
+__decorate([
+    Get('languages'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Array)
+], GreetingsController.prototype, "languages", null);
 __decorate([
     Get('greetings'),
     __param(0, Query('name')),
