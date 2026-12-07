@@ -1,3 +1,4 @@
+import { GreetingsStore, type GreetingRow } from './greetings.store.js';
 export interface GreetingLanguage {
     code: string;
     label: string;
@@ -18,12 +19,15 @@ export interface GreetingResponse {
     time: string;
     count: number;
 }
+export interface GreetingsStats {
+    total: number;
+    recent: GreetingRow[];
+}
 export declare class GreetingsService {
-    private count;
+    private readonly store;
     private readonly languages;
+    constructor(store: GreetingsStore);
     partOfDay(date?: Date): PartOfDay;
     greet(name?: string, lang?: string, date?: Date): GreetingResponse;
-    stats(): {
-        total: number;
-    };
+    stats(): GreetingsStats;
 }

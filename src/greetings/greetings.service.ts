@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { GreetingsStore, type GreetingRow } from './greetings.store.js';
 
 export interface GreetingLanguage {
   code: string;
@@ -31,10 +32,16 @@ export interface GreetingResponse {
   count: number;
 }
 
+export interface GreetingsStats {
+  total: number;
+  recent: GreetingRow[];
+}
+
 @Injectable()
 export class GreetingsService {
-  private count = 0;
   private readonly languages = new Map(LANGUAGES.map((l) => [l.code, l]));
+
+  constructor(private readonly store: GreetingsStore) {}
 
   partOfDay(date: Date = new Date()): PartOfDay {
     const h = date.getHours();
@@ -44,21 +51,33 @@ export class GreetingsService {
   }
 
   greet(name?: string, lang?: string, date: Date = new Date()): GreetingResponse {
-    this.count++;
     const l = this.languages.get(lang ?? '') ?? this.languages.get('en')!;
     const part = this.partOfDay(date);
-    return {
-      name: name?.trim() || 'friend',
+    const greeting = l[part];
+    const resolvedName = name?.trim() || 'friend';
+
+    // Persist every served greeting, then report the running total.
+    this.store.insert({
+      name: resolvedName,
       lang: l.code,
       partOfDay: part,
-      greeting: l[part],
+      greeting,
+      createdAt: date.getTime(),
+    });
+
+    return {
+      name: resolvedName,
+      lang: l.code,
+      partOfDay: part,
+      greeting,
       hello: l.hello,
       time: date.toLocaleTimeString(l.code, { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-      count: this.count,
+      count: this.store.count(),
     };
   }
 
-  stats(): { total: number } {
-    return { total: this.count };
+  stats(): GreetingsStats {
+    return { total: this.store.count(), recent: this.store.recent(5) };
   }
+
 }
