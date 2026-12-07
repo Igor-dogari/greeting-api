@@ -3,6 +3,10 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
 
+// Isolate e2e runs from the dev database and from each other: in-memory SQLite.
+process.env.DB_PATH = ':memory:';
+process.env.CHAT_DB_PATH = ':memory:';
+
 describe('Greetings API (e2e)', () => {
   let app: INestApplication;
 
