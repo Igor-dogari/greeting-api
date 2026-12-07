@@ -11,20 +11,29 @@ dependencies) and **Socket.IO** live updates.
 | `GET /health`           | `{ status, service, uptime }`                             |
 | `GET /greetings`         | Greeting for `?name=&lang=` (en, ro, ru, fr, es); logs the greeting to SQLite, returns `{ name, lang, partOfDay, greeting, hello, time, count }` |
 | `GET /greetings/stats`   | `{ total, recent[5] }` — persisted totals and latest entries |
+| `GET /chat/messages`     | Chat history, oldest first (`?limit=`, max 200)                |
+| `GET /chat/users`        | The four mocked chat participants                               |
 
 CORS is enabled for local development.
 
 ## Real-time
 
-Socket.IO gateway broadcasts a `greetings:update` event with `{ total, recent }`
-to every connected client after each served greeting, and sends the current stats
-on connection.
+Socket.IO gateways:
+
+- `greetings:update` — `{ total, recent }` broadcast after each served greeting
+- `chat:message` — `{ author, name, avatar, text, createdAt }`; the visitor sends
+  via the `chat:send` socket event, the server persists it, broadcasts it back,
+  then 1–2 mocked users reply after random delays
+- `chat:typing` — `{ name, typing }` shown just before each mocked reply
 
 ## Data
 
-SQLite database at `data/greetings.db` (override with the `DB_PATH` env var;
-use `:memory:` for ephemeral runs). The `greetings_log` table is created
-automatically on startup. The `data/` directory is gitignored.
+SQLite databases (Node's built-in `node:sqlite`, no native dependencies):
+
+- `data/greetings.db` (`DB_PATH` env var) — `greetings_log` table
+- `data/chat.db` (`CHAT_DB_PATH` env var) — `chat_messages` table
+
+Both are created automatically on startup. The `data/` directory is gitignored.
 
 ## Scripts
 
@@ -38,9 +47,12 @@ automatically on startup. The `data/` directory is gitignored.
 ## Architecture
 
 ```
-store (node:sqlite)  →  service (greeting logic)  →  controller (HTTP)
-                                                  ↘  gateway (Socket.IO broadcast)
+store (node:sqlite)  →  service (domain logic)  →  controller (HTTP)
+                                                ↘  gateway (Socket.IO broadcast)
 ```
+
+Two mirrored feature modules — `src/greetings/` and `src/chat/` — each with the
+same store → service → controller/gateway shape.
 
 - `src/greetings/greetings.store.ts` — thin typed SQLite layer (`insert`, `count`, `recent`)
 - `src/greetings/greetings.service.ts` — language table + part-of-day logic (mirrored by the frontend)

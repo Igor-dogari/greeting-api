@@ -9,6 +9,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { GreetingsModule } from './greetings/greetings.module.js';
+import { ChatModule } from './chat/chat.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -21,6 +22,7 @@ AppModule = __decorate([
                 serviceId: 'greeting-api',
             }),
             GreetingsModule,
+            ChatModule,
         ],
         controllers: [AppController],
         providers: [AppService],
