@@ -47,6 +47,32 @@ export class ChatStore {
     return rows.reverse();
   }
 
+  /** Aggregate stats for one author: how many messages, first and last seen. */
+  stats(author: string): { count: number; firstSeen: number | null; lastSeen: number | null } {
+    const row = this.db
+      .prepare(
+        'SELECT COUNT(*) AS count, MIN(created_at) AS firstSeen, MAX(created_at) AS lastSeen FROM chat_messages WHERE author = ?',
+      )
+      .get(author) as
+      | { count: number | bigint; firstSeen: number | bigint | null; lastSeen: number | bigint | null }
+      | undefined;
+    return {
+      count: Number(row?.count ?? 0),
+      firstSeen: row?.firstSeen == null ? null : Number(row.firstSeen),
+      lastSeen: row?.lastSeen == null ? null : Number(row.lastSeen),
+    };
+  }
+
+  /** The most recent `limit` messages by one author, oldest first. */
+  recentByAuthor(author: string, limit = 5): ChatMessageRow[] {
+    const rows = this.db
+      .prepare(
+        'SELECT id, author, name, avatar, text, created_at AS createdAt FROM chat_messages WHERE author = ? ORDER BY id DESC LIMIT ?',
+      )
+      .all(author, limit) as unknown as ChatMessageRow[];
+    return rows.reverse();
+  }
+
   close(): void {
     this.db.close();
   }

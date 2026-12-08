@@ -1,11 +1,26 @@
 import { Injectable } from '@nestjs/common';
 import { ChatStore, type ChatMessageRow } from './chat.store.js';
-import { MOCK_USERS, type MockUser } from './mock-users.js';
+import { MOCK_USERS, VISITOR, type ChatUserIdentity, type MockUser } from './mock-users.js';
 
 export interface ScheduledReply {
   user: MockUser;
   text: string;
   delayMs: number;
+}
+
+/** Profile-window payload: a user's identity plus their own data from the message store. */
+export interface UserProfile {
+  id: string;
+  name: string;
+  avatar: string;
+  /** Reply style — mocked participants only; the visitor has none. */
+  style?: string;
+  isVisitor: boolean;
+  messageCount: number;
+  firstSeen: number | null;
+  lastSeen: number | null;
+  /** The user's most recent messages, oldest first. */
+  recentMessages: ChatMessageRow[];
 }
 
 /** Template replies per personality style; {text} is replaced with the visitor's message. */
@@ -32,12 +47,42 @@ export class ChatService {
     return this.store.history(limit);
   }
 
-  users(): MockUser[] {
-    return MOCK_USERS;
+  /** Every chat user: the mocked participants plus the visitor. */
+  users(): ChatUserIdentity[] {
+    return [...MOCK_USERS, VISITOR];
+  }
+
+  /**
+   * A user's profile-window data: identity plus their own message stats, derived
+   * from the store (the single source of truth). Null for unknown ids — the
+   * controller maps that to a 404.
+   */
+  profile(id: string): UserProfile | null {
+    const identity = this.users().find((u) => u.id === id);
+    if (!identity) return null;
+    const stats = this.store.stats(id);
+    const style = (identity as MockUser).style;
+    return {
+      id: identity.id,
+      name: identity.name,
+      avatar: identity.avatar,
+      ...(style ? { style } : {}),
+      isVisitor: identity.id === VISITOR.id,
+      messageCount: stats.count,
+      firstSeen: stats.firstSeen,
+      lastSeen: stats.lastSeen,
+      recentMessages: this.store.recentByAuthor(id, 5),
+    };
   }
 
   recordVisitor(text: string): ChatMessageRow {
-    return this.store.insert({ author: 'visitor', name: 'You', avatar: '🙂', text, createdAt: Date.now() });
+    return this.store.insert({
+      author: VISITOR.id,
+      name: VISITOR.name,
+      avatar: VISITOR.avatar,
+      text,
+      createdAt: Date.now(),
+    });
   }
 
   recordMock(user: MockUser, text: string): ChatMessageRow {

@@ -1,11 +1,18 @@
 export type ReplyStyle = 'hype' | 'chill' | 'question' | 'echo';
 
-export interface MockUser {
+/** Identity shared by every chat user — mocked participants and the visitor. */
+export interface ChatUserIdentity {
   id: string;
   name: string;
   avatar: string;
+}
+
+export interface MockUser extends ChatUserIdentity {
   style: ReplyStyle;
 }
+
+/** The visitor's identity — a first-class user with their own profile window. */
+export const VISITOR: ChatUserIdentity = { id: 'visitor', name: 'You', avatar: '🙂' };
 
 /** The mocked chat participants. */
 export const MOCK_USERS: MockUser[] = [

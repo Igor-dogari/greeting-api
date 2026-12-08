@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { WebSocketGateway, WebSocketServer, OnGatewayConnection, OnGatewayDisconnect } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { ChatService } from './chat.service.js';
+import { VISITOR } from './mock-users.js';
 
 export interface ChatMessageEvent {
   author: string;
@@ -37,9 +38,9 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     // 1. persist + broadcast the visitor's message to everyone
     this.chat.recordVisitor(text);
     const visitorEvent: ChatMessageEvent = {
-      author: 'visitor',
-      name: 'You',
-      avatar: '🙂',
+      author: VISITOR.id,
+      name: VISITOR.name,
+      avatar: VISITOR.avatar,
       text,
       createdAt: Date.now(),
     };
